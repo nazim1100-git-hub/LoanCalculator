@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MT Finance — QA Calculator Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/dist/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f3;
+    --surface: #ffffff;
+    --surface-alt: #f9f9f8;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --text-primary: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-muted: #9a9994;
+    --accent: #1a5fbf;
+    --accent-hover: #154fa3;
+    --accent-bg: #e6f1fb;
+    --accent-text: #0c447c;
+    --success: #3b6d11;
+    --success-bg: #eaf3de;
+    --danger: #a32d2d;
+    --danger-bg: #fcebeb;
+    --warning: #854f0b;
+    --warning-bg: #faeeda;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a18;
+      --surface: #26261f;
+      --surface-alt: #2c2c24;
+      --border: rgba(255,255,255,0.1);
+      --border-strong: rgba(255,255,255,0.18);
+      --text-primary: #f0efe8;
+      --text-secondary: #b4b2a9;
+      --text-muted: #6b6960;
+      --accent: #5b9bd5;
+      --accent-hover: #7ab0e0;
+      --accent-bg: #0c2a44;
+      --accent-text: #85b7eb;
+      --success: #97c459;
+      --success-bg: #1a2e08;
+      --danger: #f09595;
+      --danger-bg: #2e0e0e;
+      --warning: #ef9f27;
+      --warning-bg: #2e1e04;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 2rem;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .topbar-brand .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .topbar-right {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    padding: 4px 10px;
+    border-radius: var(--radius);
+  }
+
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HOME */
+  .home-header { margin-bottom: 2rem; }
+  .home-header h1 { font-size: 24px; font-weight: 500; margin-bottom: 6px; }
+  .home-header p { font-size: 15px; color: var(--text-secondary); }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+
+  .calc-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    text-align: left;
+  }
+
+  .calc-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+  }
+
+  .calc-card .card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius);
+    background: var(--accent-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--accent-text);
+    margin-bottom: 12px;
+  }
+
+  .calc-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .calc-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+  /* CALC PAGES */
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.75rem;
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 7px 14px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+
+  .back-btn:hover { background: var(--surface-alt); }
+
+  .page-title { font-size: 20px; font-weight: 500; }
+
+  .calc-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (max-width: 600px) { .calc-layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+
+  .panel-alt { background: var(--surface-alt); }
+
+  .panel-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1.1rem;
+  }
+
+  .field { margin-bottom: 0.9rem; }
+  .field label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; }
+
+  .field input, .field select {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 14px;
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.12s;
+  }
+
+  .field input:focus, .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(26,95,191,0.12);
+  }
+
+  .calc-btn {
+    width: 100%;
+    padding: 9px;
+    margin-top: 0.25rem;
+    font-size: 14px;
+    font-weight: 500;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+
+  .calc-btn:hover { background: var(--accent-hover); }
+
+  .result-item {
+    padding: 0.75rem 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .result-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .result-item:first-child { padding-top: 0; }
+
+  .result-label { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+
+  .result-value {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .result-value.pass { color: var(--success); }
+  .result-value.fail { color: var(--danger); }
+  .result-value.warn { color: var(--warning); }
+  .result-note { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: var(--radius);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  .badge.pass { background: var(--success-bg); color: var(--success); }
+  .badge.fail { background: var(--danger-bg); color: var(--danger); }
+  .badge.warn { background: var(--warning-bg); color: var(--warning); }
+
+  .result-sm { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="dot"></div>
+    MT Finance — QA calculator dashboard
+  </div>
+  <div class="topbar-right">QA reference tool</div>
+</div>
+
+<div class="main">
+
+  <!-- HOME -->
+  <div id="home" class="page active">
+    <div class="home-header">
+      <h1>Loan calculation validators</h1>
+      <p>Select a calculator to validate system outputs against expected formula results</p>
+    </div>
+    <div class="card-grid">
+      <button class="calc-card" onclick="showPage('ltv')">
+        <div class="card-icon"><i class="ti ti-home" aria-hidden="true"></i></div>
+        <h3>LTV calculator</h3>
+        <p>Loan to value ratio with threshold pass/fail check</p>
+      </button>
+      <button class="calc-card" onclick="showPage('bridging')">
+        <div class="card-icon"><i class="ti ti-building-bank" aria-hidden="true"></i></div>
+        <h3>Bridging loan</h3>
+        <p>Gross loan, rolled-up interest and arrangement fees</p>
+      </button>
+      <button class="calc-card" onclick="showPage('btl')">
+        <div class="card-icon"><i class="ti ti-key" aria-hidden="true"></i></div>
+        <h3>BTL stress test</h3>
+        <p>Rental coverage ratio ICR check at stressed rate</p>
+      </button>
+      <button class="calc-card" onclick="showPage('credit')">
+        <div class="card-icon"><i class="ti ti-credit-card" aria-hidden="true"></i></div>
+        <h3>Credit rate adjuster</h3>
+        <p>Rate adjustment based on applicant credit band</p>
+      </button>
+      <button class="calc-card" onclick="showPage('monthly')">
+        <div class="card-icon"><i class="ti ti-calendar" aria-hidden="true"></i></div>
+        <h3>Monthly interest</h3>
+        <p>Retained or serviced monthly payment breakdown</p>
+      </button>
+      <button class="calc-card" onclick="showPage('quote')">
+        <div class="card-icon"><i class="ti ti-file-description" aria-hidden="true"></i></div>
+        <h3>Full quote summary</h3>
+        <p>Combined inputs — compare expected vs system output</p>
+      </button>
+    </div>
+  </div>
+
+  <!-- LTV -->
+  <div id="ltv" class="page">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('home')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <span class="page-title">LTV calculator</span>
+    </div>
+    <div class="calc-layout">
+      <div class="panel">
+        <div class="panel-label">Inputs</div>
+        <div class="field"><label>Property value (£)</label><input type="number" id="ltv-prop" value="400000" /></div>
+        <div class="field"><label>Loan amount (£)</label><input type="number" id="ltv-loan" value="280000" /></div>
+        <div class="field"><label>Max LTV threshold (%)</label><input type="number" id="ltv-max" value="75" /></div>
+        <button class="calc-btn" onclick="calcLTV()">Calculate</button>
+      </div>
+      <div class="panel panel-alt">
+        <div class="panel-label">Results</div>
+        <div class="result-item">
+          <div class="result-label">LTV ratio</div>
+          <div class="result-value" id="ltv-result">—</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Status</div>
+          <div id="ltv-status">—</div>
+          <div class="result-note" id="ltv-note"></div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Max loan at threshold</div>
+          <div class="result-value" id="ltv-maxloan">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BRIDGING -->
+  <div id="bridging" class="page">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('home')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <span class="page-title">Bridging loan calculator</span>
+    </div>
+    <div class="calc-layout">
+      <div class="panel">
+        <div class="panel-label">Inputs</div>
+        <div class="field"><label>Net loan amount (£)</label><input type="number" id="br-loan" value="200000" /></div>
+        <div class="field"><label>Monthly interest rate (%)</label><input type="number" id="br-rate" value="0.85" step="0.01" /></div>
+        <div class="field"><label>Term (months)</label><input type="number" id="br-term" value="12" /></div>
+        <div class="field"><label>Arrangement fee (%)</label><input type="number" id="br-fee" value="2" step="0.1" /></div>
+        <div class="field">
+          <label>Interest type</label>
+          <select id="br-type">
+            <option value="rolled">Rolled up (added to loan)</option>
+            <option value="retained">Retained (deducted upfront)</option>
+            <option value="serviced">Serviced (paid monthly)</option>
+          </select>
+        </div>
+        <button class="calc-btn" onclick="calcBridging()">Calculate</button>
+      </div>
+      <div class="panel panel-alt">
+        <div class="panel-label">Results</div>
+        <div class="result-item"><div class="result-label">Arrangement fee</div><div class="result-value" id="br-arr-fee">—</div></div>
+        <div class="result-item"><div class="result-label">Total interest</div><div class="result-value" id="br-interest">—</div></div>
+        <div class="result-item"><div class="result-label">Gross loan / total cost</div><div class="result-value" id="br-gross">—</div></div>
+        <div class="result-item"><div class="result-label">Monthly payment</div><div class="result-value" id="br-monthly">—</div></div>
+        <div class="result-item"><div class="result-label">Net advance to borrower</div><div class="result-value" id="br-advance">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BTL -->
+  <div id="btl" class="page">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('home')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <span class="page-title">BTL stress test</span>
+    </div>
+    <div class="calc-layout">
+      <div class="panel">
+        <div class="panel-label">Inputs</div>
+        <div class="field"><label>Loan amount (£)</label><input type="number" id="btl-loan" value="200000" /></div>
+        <div class="field"><label>Annual rental income (£)</label><input type="number" id="btl-rent" value="15000" /></div>
+        <div class="field"><label>Stress rate (%)</label><input type="number" id="btl-stress" value="5.5" step="0.1" /></div>
+        <div class="field"><label>Required ICR (%)</label><input type="number" id="btl-icr" value="125" /></div>
+        <button class="calc-btn" onclick="calcBTL()">Calculate</button>
+      </div>
+      <div class="panel panel-alt">
+        <div class="panel-label">Results</div>
+        <div class="result-item"><div class="result-label">Annual interest at stress rate</div><div class="result-value" id="btl-ann-int">—</div></div>
+        <div class="result-item"><div class="result-label">ICR achieved</div><div class="result-value" id="btl-icr-result">—</div></div>
+        <div class="result-item"><div class="result-label">Status</div><div id="btl-status">—</div></div>
+        <div class="result-item"><div class="result-label">Min rent required to pass</div><div class="result-value" id="btl-min-rent">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREDIT -->
+  <div id="credit" class="page">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('home')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <span class="page-title">Credit rate adjuster</span>
+    </div>
+    <div class="calc-layout">
+      <div class="panel">
+        <div class="panel-label">Inputs</div>
+        <div class="field"><label>Credit score</label><input type="number" id="cr-score" value="750" /></div>
+        <div class="field"><label>Headline / base rate (%)</label><input type="number" id="cr-base" value="5.5" step="0.05" /></div>
+        <button class="calc-btn" onclick="calcCredit()">Calculate</button>
+      </div>
+      <div class="panel panel-alt">
+        <div class="panel-label">Results</div>
+        <div class="result-item"><div class="result-label">Credit band</div><div class="result-value" id="cr-band" style="font-size:16px">—</div></div>
+        <div class="result-item"><div class="result-label">Rate adjustment</div><div class="result-value" id="cr-adj">—</div></div>
+        <div class="result-item"><div class="result-label">Adjusted rate offered</div><div class="result-value" id="cr-final">—</div></div>
+        <div class="result-item"><div class="result-label">Decision</div><div id="cr-decision">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTHLY -->
+  <div id="monthly" class="page">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('home')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <span class="page-title">Monthly interest calculator</span>
+    </div>
+    <div class="calc-layout">
+      <div class="panel">
+        <div class="panel-label">Inputs</div>
+        <div class="field"><label>Loan amount (£)</label><input type="number" id="mi-loan" value="150000" /></div>
+        <div class="field"><label>Annual interest rate (%)</label><input type="number" id="mi-rate" value="6.5" step="0.05" /></div>
+        <div class="field"><label>Term (months)</label><input type="number" id="mi-term" value="24" /></div>
+        <button class="calc-btn" onclick="calcMonthly()">Calculate</button>
+      </div>
+      <div class="panel panel-alt">
+        <div class="panel-label">Results</div>
+        <div class="result-item"><div class="result-label">Monthly rate</div><div class="result-value" id="mi-mrate">—</div></div>
+        <div class="result-item"><div class="result-label">Monthly interest payment</div><div class="result-value" id="mi-monthly">—</div></div>
+        <div class="result-item"><div class="result-label">Total interest over term</div><div class="result-value" id="mi-total">—</div></div>
+        <div class="result-item"><div class="result-label">Total repayable</div><div class="result-value" id="mi-repay">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUOTE -->
+  <div id="quote" class="page">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('home')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <span class="page-title">Full quote summary</span>
+    </div>
+    <div class="calc-layout">
+      <div class="panel">
+        <div class="panel-label">Inputs</div>
+        <div class="field"><label>Property value (£)</label><input type="number" id="q-prop" value="500000" /></div>
+        <div class="field"><label>Net loan (£)</label><input type="number" id="q-loan" value="350000" /></div>
+        <div class="field"><label>Monthly rate (%)</label><input type="number" id="q-rate" value="0.85" step="0.01" /></div>
+        <div class="field"><label>Term (months)</label><input type="number" id="q-term" value="12" /></div>
+        <div class="field"><label>Arrangement fee (%)</label><input type="number" id="q-fee" value="2" step="0.1" /></div>
+        <div class="field"><label>Annual rent (£) — BTL only, leave 0 if bridging</label><input type="number" id="q-rent" value="0" /></div>
+        <button class="calc-btn" onclick="calcQuote()">Generate summary</button>
+      </div>
+      <div class="panel panel-alt">
+        <div class="panel-label">Expected output — compare vs system</div>
+        <div class="result-item"><div class="result-label">LTV</div><div class="result-value" id="q-ltv">—</div><div id="q-ltv-badge"></div></div>
+        <div class="result-item"><div class="result-label">Arrangement fee</div><div class="result-value" id="q-arr">—</div></div>
+        <div class="result-item"><div class="result-label">Total interest (rolled up)</div><div class="result-value" id="q-int">—</div></div>
+        <div class="result-item"><div class="result-label">Gross loan</div><div class="result-value" id="q-gross">—</div></div>
+        <div class="result-item"><div class="result-label">Monthly serviced payment</div><div class="result-value" id="q-monthly">—</div></div>
+        <div class="result-item"><div class="result-label">BTL ICR (if rental entered)</div><div class="result-value" id="q-icr">—</div><div id="q-icr-badge"></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function fmt(n) {
+  return '£' + parseFloat(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtPct(n) { return parseFloat(n).toFixed(2) + '%'; }
+
+function calcLTV() {
+  const prop = parseFloat(document.getElementById('ltv-prop').value);
+  const loan = parseFloat(document.getElementById('ltv-loan').value);
+  const max = parseFloat(document.getElementById('ltv-max').value);
+  const ltv = (loan / prop) * 100;
+  const pass = ltv <= max;
+  const maxLoan = prop * (max / 100);
+  const el = document.getElementById('ltv-result');
+  el.textContent = fmtPct(ltv);
+  el.className = 'result-value ' + (pass ? 'pass' : 'fail');
+  document.getElementById('ltv-status').innerHTML = `<span class="badge ${pass ? 'pass' : 'fail'}">${pass ? 'Pass — within threshold' : 'Fail — exceeds threshold'}</span>`;
+  document.getElementById('ltv-note').textContent = pass
+    ? `${fmtPct(max - ltv)} headroom remaining`
+    : `Exceeds threshold by ${fmtPct(ltv - max)}`;
+  document.getElementById('ltv-maxloan').textContent = fmt(maxLoan);
+}
+
+function calcBridging() {
+  const loan = parseFloat(document.getElementById('br-loan').value);
+  const rate = parseFloat(document.getElementById('br-rate').value) / 100;
+  const term = parseFloat(document.getElementById('br-term').value);
+  const feePct = parseFloat(document.getElementById('br-fee').value) / 100;
+  const type = document.getElementById('br-type').value;
+  const arrFee = loan * feePct;
+  const totalInterest = loan * rate * term;
+  const monthly = loan * rate;
+  let gross, advance, monthlyDisplay;
+  if (type === 'rolled') {
+    gross = loan + arrFee + totalInterest;
+    advance = loan - arrFee;
+    monthlyDisplay = 'Interest rolled — no monthly payment';
+  } else if (type === 'retained') {
+    gross = loan + arrFee;
+    advance = loan - arrFee - totalInterest;
+    monthlyDisplay = 'Interest deducted upfront';
+  } else {
+    gross = loan + arrFee;
+    advance = loan - arrFee;
+    monthlyDisplay = fmt(monthly) + ' / month';
+  }
+  document.getElementById('br-arr-fee').textContent = fmt(arrFee);
+  document.getElementById('br-interest').textContent = fmt(totalInterest);
+  document.getElementById('br-gross').textContent = fmt(gross);
+  document.getElementById('br-monthly').textContent = monthlyDisplay;
+  document.getElementById('br-advance').textContent = fmt(advance);
+}
+
+function calcBTL() {
+  const loan = parseFloat(document.getElementById('btl-loan').value);
+  const rent = parseFloat(document.getElementById('btl-rent').value);
+  const stress = parseFloat(document.getElementById('btl-stress').value) / 100;
+  const reqICR = parseFloat(document.getElementById('btl-icr').value);
+  const annInt = loan * stress;
+  const icr = (rent / annInt) * 100;
+  const pass = icr >= reqICR;
+  const minRent = annInt * (reqICR / 100);
+  document.getElementById('btl-ann-int').textContent = fmt(annInt);
+  const icrEl = document.getElementById('btl-icr-result');
+  icrEl.textContent = fmtPct(icr);
+  icrEl.className = 'result-value ' + (pass ? 'pass' : 'fail');
+  document.getElementById('btl-status').innerHTML = `<span class="badge ${pass ? 'pass' : 'fail'}">${pass ? 'Pass — rental cover sufficient' : 'Fail — rental cover insufficient'}</span>`;
+  document.getElementById('btl-min-rent').textContent = fmt(minRent) + ' / yr';
+}
+
+function calcCredit() {
+  const score = parseFloat(document.getElementById('cr-score').value);
+  const base = parseFloat(document.getElementById('cr-base').value);
+  let band, adj, decision, cls;
+  if (score >= 900) { band = 'Excellent (900+)'; adj = 0; decision = 'Headline rate offered'; cls = 'pass'; }
+  else if (score >= 700) { band = 'Good (700–899)'; adj = 0.25; decision = 'Standard rate offered'; cls = 'pass'; }
+  else if (score >= 500) { band = 'Fair (500–699)'; adj = 0.75; decision = 'Higher rate — review required'; cls = 'warn'; }
+  else { band = 'Poor (below 500)'; adj = 0; decision = 'Likely declined — specialist review'; cls = 'fail'; }
+  const final = score < 500 ? '—' : fmtPct(base + adj);
+  document.getElementById('cr-band').textContent = band;
+  document.getElementById('cr-adj').textContent = score < 500 ? '—' : '+' + fmtPct(adj);
+  document.getElementById('cr-final').textContent = final;
+  document.getElementById('cr-decision').innerHTML = `<span class="badge ${cls}">${decision}</span>`;
+}
+
+function calcMonthly() {
+  const loan = parseFloat(document.getElementById('mi-loan').value);
+  const annual = parseFloat(document.getElementById('mi-rate').value);
+  const term = parseFloat(document.getElementById('mi-term').value);
+  const mRate = annual / 12 / 100;
+  const monthly = loan * mRate;
+  const totalInt = monthly * term;
+  const totalRepay = loan + totalInt;
+  document.getElementById('mi-mrate').textContent = fmtPct(mRate * 100);
+  document.getElementById('mi-monthly').textContent = fmt(monthly);
+  document.getElementById('mi-total').textContent = fmt(totalInt);
+  document.getElementById('mi-repay').textContent = fmt(totalRepay);
+}
+
+function calcQuote() {
+  const prop = parseFloat(document.getElementById('q-prop').value);
+  const loan = parseFloat(document.getElementById('q-loan').value);
+  const rate = parseFloat(document.getElementById('q-rate').value) / 100;
+  const term = parseFloat(document.getElementById('q-term').value);
+  const feePct = parseFloat(document.getElementById('q-fee').value) / 100;
+  const rent = parseFloat(document.getElementById('q-rent').value);
+  const ltv = (loan / prop) * 100;
+  const ltvPass = ltv <= 75;
+  const arrFee = loan * feePct;
+  const totalInt = loan * rate * term;
+  const gross = loan + arrFee + totalInt;
+  const monthly = loan * rate;
+  const ltvEl = document.getElementById('q-ltv');
+  ltvEl.textContent = fmtPct(ltv);
+  ltvEl.className = 'result-value ' + (ltvPass ? 'pass' : 'fail');
+  document.getElementById('q-ltv-badge').innerHTML = `<span class="badge ${ltvPass ? 'pass' : 'fail'}">${ltvPass ? 'Within 75% threshold' : 'Exceeds 75% threshold'}</span>`;
+  document.getElementById('q-arr').textContent = fmt(arrFee);
+  document.getElementById('q-int').textContent = fmt(totalInt);
+  document.getElementById('q-gross').textContent = fmt(gross);
+  document.getElementById('q-monthly').textContent = fmt(monthly) + ' / month';
+  if (rent > 0) {
+    const annInt = loan * 0.055;
+    const icr = (rent / annInt) * 100;
+    const icrPass = icr >= 125;
+    const icrEl = document.getElementById('q-icr');
+    icrEl.textContent = fmtPct(icr);
+    icrEl.className = 'result-value ' + (icrPass ? 'pass' : 'fail');
+    document.getElementById('q-icr-badge').innerHTML = `<span class="badge ${icrPass ? 'pass' : 'fail'}">${icrPass ? 'Pass' : 'Fail'}</span>`;
+  } else {
+    document.getElementById('q-icr').textContent = 'No rental entered';
+    document.getElementById('q-icr-badge').innerHTML = '';
+  }
+}
+</script>
+</body>
+</html>
