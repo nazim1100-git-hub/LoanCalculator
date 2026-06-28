@@ -276,6 +276,32 @@
   .badge.warn { background: var(--warning-bg); color: var(--warning); }
 
   .result-sm { font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
+
+  .formula-box {
+    margin-top: 1.25rem;
+    padding: 1rem;
+    background: var(--surface-alt);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .panel-alt .formula-box {
+    background: var(--surface);
+  }
+
+  .formula-box .panel-label { margin-bottom: 0.6rem; }
+
+  .formula-item {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    padding: 4px 0;
+    line-height: 1.6;
+  }
+
+  .formula-item + .formula-item {
+    border-top: 0.5px solid var(--border);
+  }
 </style>
 </head>
 <body>
@@ -359,6 +385,11 @@
           <div class="result-label">Max loan at threshold</div>
           <div class="result-value" id="ltv-maxloan">—</div>
         </div>
+        <div class="formula-box">
+          <div class="panel-label">Formulas</div>
+          <div class="formula-item">LTV = (Loan ÷ Property Value) × 100</div>
+          <div class="formula-item">Max Loan = Property Value × (Threshold ÷ 100)</div>
+        </div>
       </div>
     </div>
   </div>
@@ -393,6 +424,15 @@
         <div class="result-item"><div class="result-label">Gross loan / total cost</div><div class="result-value" id="br-gross">—</div></div>
         <div class="result-item"><div class="result-label">Monthly payment</div><div class="result-value" id="br-monthly">—</div></div>
         <div class="result-item"><div class="result-label">Net advance to borrower</div><div class="result-value" id="br-advance">—</div></div>
+        <div class="formula-box">
+          <div class="panel-label">Formulas</div>
+          <div class="formula-item">Arrangement Fee = Net Loan × Fee%</div>
+          <div class="formula-item">Total Interest = Net Loan × Monthly Rate × Term</div>
+          <div class="formula-item">Monthly Payment = Net Loan × Monthly Rate</div>
+          <div class="formula-item">Rolled: Gross = Loan + Fee + Interest</div>
+          <div class="formula-item">Retained: Advance = Loan − Fee − Interest</div>
+          <div class="formula-item">Serviced: Advance = Loan − Fee</div>
+        </div>
       </div>
     </div>
   </div>
@@ -418,6 +458,12 @@
         <div class="result-item"><div class="result-label">ICR achieved</div><div class="result-value" id="btl-icr-result">—</div></div>
         <div class="result-item"><div class="result-label">Status</div><div id="btl-status">—</div></div>
         <div class="result-item"><div class="result-label">Min rent required to pass</div><div class="result-value" id="btl-min-rent">—</div></div>
+        <div class="formula-box">
+          <div class="panel-label">Formulas</div>
+          <div class="formula-item">Annual Interest = Loan × Stress Rate</div>
+          <div class="formula-item">ICR = (Annual Rent ÷ Annual Interest) × 100</div>
+          <div class="formula-item">Min Rent = Annual Interest × (Required ICR ÷ 100)</div>
+        </div>
       </div>
     </div>
   </div>
@@ -441,6 +487,14 @@
         <div class="result-item"><div class="result-label">Rate adjustment</div><div class="result-value" id="cr-adj">—</div></div>
         <div class="result-item"><div class="result-label">Adjusted rate offered</div><div class="result-value" id="cr-final">—</div></div>
         <div class="result-item"><div class="result-label">Decision</div><div id="cr-decision">—</div></div>
+        <div class="formula-box">
+          <div class="panel-label">Formulas</div>
+          <div class="formula-item">Adjusted Rate = Base Rate + Band Adjustment</div>
+          <div class="formula-item">Excellent (900+): +0.00%</div>
+          <div class="formula-item">Good (700–899): +0.25%</div>
+          <div class="formula-item">Fair (500–699): +0.75%</div>
+          <div class="formula-item">Poor (&lt;500): Declined</div>
+        </div>
       </div>
     </div>
   </div>
@@ -465,6 +519,13 @@
         <div class="result-item"><div class="result-label">Monthly interest payment</div><div class="result-value" id="mi-monthly">—</div></div>
         <div class="result-item"><div class="result-label">Total interest over term</div><div class="result-value" id="mi-total">—</div></div>
         <div class="result-item"><div class="result-label">Total repayable</div><div class="result-value" id="mi-repay">—</div></div>
+        <div class="formula-box">
+          <div class="panel-label">Formulas</div>
+          <div class="formula-item">Monthly Rate = Annual Rate ÷ 12</div>
+          <div class="formula-item">Monthly Payment = Loan × Monthly Rate</div>
+          <div class="formula-item">Total Interest = Monthly Payment × Term</div>
+          <div class="formula-item">Total Repayable = Loan + Total Interest</div>
+        </div>
       </div>
     </div>
   </div>
@@ -494,6 +555,15 @@
         <div class="result-item"><div class="result-label">Gross loan</div><div class="result-value" id="q-gross">—</div></div>
         <div class="result-item"><div class="result-label">Monthly serviced payment</div><div class="result-value" id="q-monthly">—</div></div>
         <div class="result-item"><div class="result-label">BTL ICR (if rental entered)</div><div class="result-value" id="q-icr">—</div><div id="q-icr-badge"></div></div>
+        <div class="formula-box">
+          <div class="panel-label">Formulas</div>
+          <div class="formula-item">LTV = (Loan ÷ Property Value) × 100</div>
+          <div class="formula-item">Arrangement Fee = Loan × Fee%</div>
+          <div class="formula-item">Total Interest = Loan × Monthly Rate × Term</div>
+          <div class="formula-item">Gross Loan = Loan + Fee + Interest</div>
+          <div class="formula-item">Monthly Payment = Loan × Monthly Rate</div>
+          <div class="formula-item">ICR = (Annual Rent ÷ (Loan × 5.5%)) × 100</div>
+        </div>
       </div>
     </div>
   </div>
